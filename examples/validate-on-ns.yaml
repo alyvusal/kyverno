@@ -1,0 +1,38 @@
+# deny unlabeled pod to create on p1, d?, e* namespaces if it has name 'redis'.
+# remember deploy name redis, will create pods with name redis-XXXX-XXXX, this policy will not prevent it.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-labels
+spec:
+  background: false
+  rules:
+  - name: check-team
+    match:
+      any:
+      - resources:
+          kinds:
+          - Pod
+          namespaces:  # select ns by name or wildcard (*) or single chaarcter (?)
+          - p1
+          - d?
+          - e*
+          names:
+          - redis
+
+    validate:
+      failureAction: Audit
+      failureActionOverrides:
+        - action: Enforce     # Action to apply
+          namespaces:       # List of affected namespaces
+          - p1
+        - action: Audit
+          namespaces:
+          - d?
+          - e*
+      message: "label 'team' is required"
+      pattern:
+        metadata:
+          labels:
+            team: "?*"
+---

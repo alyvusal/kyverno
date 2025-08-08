@@ -1,0 +1,67 @@
+# apiVersion: rbac.authorization.k8s.io/v1
+# kind: ClusterRole
+# metadata:
+#   labels:
+#     rbac.kyverno.io/aggregate-to-cleanup-controller: "true"
+#   name: kyverno:cleanup-pods-deploy
+# rules:
+# - apiGroups:
+#   - ""
+#   resources:
+#   - pods
+#   - deployments
+#   - replicasets
+#   - namespaces # added namespaces
+#   verbs:
+#   - get
+#   - watch
+#   - list
+#   - delete
+# ---
+# apiVersion: kyverno.io/v2
+# kind: ClusterCleanupPolicy
+# metadata:
+#   name: cleandeploy
+# spec:
+#   match:
+#     any:
+#     - resources:
+#         kinds:
+#           # - Pod
+#           # - ReplicaSet
+#           - Deployment
+#         selector:
+#           matchLabels:
+#             canremove: "true"
+#   conditions:
+#     any:
+#     - key: "{{ target.spec.replicas }}"
+#       operator: LessThan
+#       value: 2
+#   schedule: "*/5 * * * *"
+---
+# If you deploy a namespace and a resource within the namespace and provide the
+# label: cleanup.kyverno.io/ttl , Kyverno will trigger the namespace to be deleted
+# (along with any resources inside the namespace) after the value you place in the label has been reached.
+# apiVersion: v1
+# kind: Namespace
+# metadata:
+#   labels:
+#     cleanup.kyverno.io/ttl: 1m # in 2 mins, kyverno will delete the namespace
+#   name: test-delete
+# ---
+# apiVersion: v1
+# kind: Pod
+# metadata:
+#   labels:
+#     team: test-delete
+#   namespace: test-delete
+#   name: foo
+# spec:
+#   containers:
+#   - name: nginx
+#     image: nginx:latest
+#     resources:
+#       limits:
+#         cpu: 50m
+#         memory: 64Mi

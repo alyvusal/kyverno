@@ -1,0 +1,24 @@
+# https://kyverno.io/docs/kyverno-cli/usage/test/#test-file-structures
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+ name: test-add-labels
+policies:
+- validate-policy.yaml
+- mutate-policy.yaml
+resources:
+- redis.yaml
+results:
+- kind: Pod
+  policy: require-labels
+  resources:
+  - redis
+  result: pass
+  rule: check-team
+- kind: Pod
+  patchedResource: redis-patched.yaml
+  policy: add-labels
+  resources:
+  - redis
+  result: pass
+  rule: add-team

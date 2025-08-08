@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: badpod01
+spec:
+  hostIPC: true
+  containers:
+  - name: container01
+    image: dummyimagename
